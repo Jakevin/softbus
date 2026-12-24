@@ -378,7 +378,7 @@ def main():
             "title": manifest["project"],
             "authors": manifest["authors"],
             "affiliation": manifest["affiliation"],
-            "venue_note": "Single-anonymized journal artifact (KBS-ready)",
+            "venue_note": "Interactive research artifact",
             "total_cartridges": manifest["total_cartridges"],
             "total_mb_fp16": manifest["total_mb_fp16"],
             "cartridges": manifest["cartridges"],

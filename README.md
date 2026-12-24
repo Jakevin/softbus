@@ -16,7 +16,7 @@
 
 - **Zero-Server Live Demo (English default, `?lang=zh` Traditional Chinese):** https://softbus-demo.pages.dev/
 - **Free Google Colab T4 Notebook (upload `.md`/`.txt`/`.pdf` specs & live MDCR hot-swap):** [notebooks/SoftBus_Colab_T4_Demo.ipynb](https://colab.research.google.com/github/Jakevin/softbus/blob/main/notebooks/SoftBus_Colab_T4_Demo.ipynb)
-- **Paper (KBS v4 PDF):** [paper/SoftBus_KBS_v4.pdf](paper/SoftBus_KBS_v4.pdf)
+- **Paper (Preprint PDF):** [paper/SoftBus_v4_preprint.pdf](paper/SoftBus_v4_preprint.pdf)
 - **Open-Source Balanced 4-Domain OOD Benchmark (`MultiDomain-CD`, 40 docs, 120 scenarios):** [`data/multidomain_cd.json`](data/multidomain_cd.json)
 - **All 6 Exported FP16 Cartridges (`7.76 MB` total, standard `.safetensors`):** [`cartridges/`](cartridges/manifest.json)
 
@@ -75,7 +75,7 @@ softbus/
 ├── demo/                     # Zero-server static web app deployed to Cloudflare Pages
 ├── repro/                    # Original MLX evaluation scripts (Nested CV, Gate 6A–6C)
 ├── data/                     # Balanced 4-domain MultiDomain-CD OOD benchmark (40 docs, 120 scenarios)
-└── paper/                    # SoftBus_KBS_v4.pdf, GraphicalAbstract.png, Highlights.txt, exact_stats.json
+└── paper/                    # SoftBus_v4_preprint.pdf, GraphicalAbstract.png, Highlights.txt, exact_stats.json
 ```
 
 ## Honest Scope & Limitations
@@ -87,10 +87,10 @@ softbus/
 ## Citation
 
 ```bibtex
-@article{lo2026softbus,
+@misc{lo2026softbus,
   title={SoftBus: Decoupling Semantic Translation, Pluggable Compatibility Cartridges, and Soft-Energy Verification for Multi-Document Conditional Reasoning},
   author={Lo, HsuChen and Cheng, Chen-Yang},
-  journal={Manuscript submitted to Knowledge-Based Systems},
+  note={Preprint},
   year={2026}
 }
 ```
