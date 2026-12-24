@@ -1,0 +1,5 @@
+SoftBus replaces binary logic interfaces with calibrated Soft-IR energy solving.
+Nested 4-fold CV lifts MDCR n=517 q2 Macro-F1 from 0.294 to 0.500 (q0: 0.607).
+1.03-1.69 MB FP16 cartridges beat SymbCoT, Bilinear NLI, LogReg, and LoRA.
+A 0.6B-only two-head shared trunk hits 93.0% q1 accuracy without 1.7B calls.
+On 59 unseen ConditionalQA URLs, CQA-Shared beats LoRA (+0.202 F1, p=0.040).

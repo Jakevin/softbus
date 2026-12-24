@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "project": "SoftBus: Decoupling Semantic Translation, Pluggable Compatibility Cartridges, and Soft-Energy Verification for Multi-Document Conditional Reasoning",
+  "authors": [
+    "Hsuchen Lo",
+    "Chen-Yang Cheng"
+  ],
+  "affiliation": "National Taipei University of Technology, Taipei, Taiwan",
+  "dtype": "float16",
+  "format": "safetensors",
+  "total_cartridges": 6,
+  "total_bytes": 8136341,
+  "total_mb_fp16": 7.759,
+  "cartridges": [
+    {
+      "file": "mdcr_bienc_fp16.safetensors",
+      "role": "Plane B cross-document relation verifier (bi-encoder, 0.6B embeddings)",
+      "benchmark": "MDCR (20 docs, 517 scenarios)",
+      "params": 592133,
+      "bytes": 1184861,
+      "mb_fp16": 1.13,
+      "sha256": "5fe6e6909edfbfbb48304038810b4984fcae6127d22259470a6f868f90869df0",
+      "backbone_frozen": "Qwen3-Embedding-0.6B",
+      "export_split": "full_20_docs_deployment",
+      "oof_metrics": {
+        "rel_macro_f1_4200": 0.384,
+        "q1_acc_517": 0.814,
+        "q2_acc_517": 0.462
+      }
+    },
+    {
+      "file": "mdcr_dualview_fp16.safetensors",
+      "role": "Plane B dual-view relation verifier (frozen Cross-1.7B + Bi-0.6B)",
+      "benchmark": "MDCR (20 docs, 517 scenarios)",
+      "params": 887429,
+      "bytes": 1775765,
+      "mb_fp16": 1.694,
+      "sha256": "1743efa2a09beda9084566a84fa554d2c4f1cf2232542acb191e9fd8a98d954e",
+      "backbone_frozen": "Qwen3-1.7B + Qwen3-Embedding-0.6B",
+      "export_split": "full_20_docs_active_4200_pairs",
+      "oof_metrics": {
+        "rel_macro_f1_4200": 0.475,
+        "conflict_f1_4200": 0.63,
+        "q1_acc_517_cal1": 0.865,
+        "q2_acc_517_cal1": 0.507
+      }
+    },
+    {
+      "file": "mdcr_intact_shared2h_fp16.safetensors",
+      "role": "Isomorphic shared-trunk 2-head operator (local + goal, zero 1.7B calls)",
+      "benchmark": "MDCR (20 docs, 517 scenarios, 0.6B only)",
+      "params": 854790,
+      "bytes": 1710520,
+      "mb_fp16": 1.631,
+      "sha256": "06585ee9615fa161c1eea6e051237ff1f71506f077dfc9061a0a4248f7cb4730",
+      "backbone_frozen": "Qwen3-Embedding-0.6B",
+      "export_split": "full_20_docs_deployment",
+      "oof_metrics": {
+        "local_f1_ce": 0.483,
+        "q1_acc_517": 0.93,
+        "q2_acc_517": 0.576,
+        "q2_macro_f1_517": 0.464,
+        "note": "Exact 4-fold x 3-seed OOF from Gate 5 INTACT control (seed=11 full export)"
+      }
+    },
+    {
+      "file": "cqa_atomic_clause_head_fp16.safetensors",
+      "role": "Plane B atomic clause verifier (p_ev, p_cond reranker)",
+      "benchmark": "ConditionalQA (436 train URLs -> 59 unseen dev URLs)",
+      "params": 542018,
+      "bytes": 1084931,
+      "mb_fp16": 1.035,
+      "sha256": "342cedd2417b461d41917ea8bc4af4ae63c8c254f5d3cb8911b1d06ad998ad00",
+      "backbone_frozen": "Qwen3-Embedding-0.6B",
+      "export_split": "train_436_urls_only",
+      "oof_metrics": {
+        "dev_ev_auroc": 0.725,
+        "dev_cond_auroc": 0.779,
+        "top10_cond_recall_in_pool": 0.8056
+      }
+    },
+    {
+      "file": "cqa_shared_head_unwt_fp16.safetensors",
+      "role": "Shared-trunk 4-way decision head (unweighted + Plane B meta)",
+      "benchmark": "ConditionalQA (59 unseen dev URLs, n=157 / anti-shortcut n=153)",
+      "params": 595719,
+      "bytes": 1192692,
+      "mb_fp16": 1.137,
+      "sha256": "b2663b53c0469e62388d8f27b626cc2d54f5ab0d4f4ce30cdc7878e86b10e97f",
+      "backbone_frozen": "Qwen3-1.7B + Qwen3-Embedding-0.6B",
+      "export_split": "train_436_urls_only (seed=11 checkpoint)",
+      "oof_metrics": {
+        "dev_acc_157": 0.5159,
+        "dev_macro_f1_157": 0.5032,
+        "paper_3seed_mf1_157": 0.481,
+        "latency_ms": 285.7
+      }
+    },
+    {
+      "file": "cqa_shared_head_nometa_bal_fp16.safetensors",
+      "role": "Shared-trunk 4-way decision head (balanced, no meta features)",
+      "benchmark": "ConditionalQA (59 unseen dev URLs, n=157 / anti-shortcut n=153)",
+      "params": 593159,
+      "bytes": 1187572,
+      "mb_fp16": 1.133,
+      "sha256": "16904297602c996e7b366c41f51d217451791fb82b9c573b3428bfd96f2aa70b",
+      "backbone_frozen": "Qwen3-1.7B + Qwen3-Embedding-0.6B",
+      "export_split": "train_436_urls_only (seed=11 checkpoint)",
+      "oof_metrics": {
+        "dev_acc_157": 0.4777,
+        "dev_macro_f1_157": 0.486,
+        "paper_3seed_mf1_157": 0.486,
+        "latency_ms": 285.7
+      }
+    }
+  ]
+}

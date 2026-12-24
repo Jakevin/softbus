@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SoftBus Interactive Demo — Pluggable Cartridges &amp; Soft-Energy Verification</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="hero-title-group">
+          <div class="eyebrow" data-i18n="eyebrow">純靜態互動展示 · 零伺服器瀏覽器端即時求解</div>
+          <h1 data-i18n="heroTitle">SoftBus：解耦語意翻譯、可插拔相容性卡匣與軟能量驗證</h1>
+          <p class="hero-sub" data-i18n-html="heroSub">
+            即時重播真實 <strong>MDCR</strong>（20 張獎學金卡匣、517 組情境）、<strong>Gate 4A</strong> 反事實散文改寫、<strong>Gate 5 INTACT</strong> 等參數共享消融，以及 <strong>ConditionalQA</strong>（59 個零重疊 URL），並於瀏覽器內建精確分支定界軟能量求解器。
+          </p>
+          <div class="authors">
+            <strong>Hsuchen Lo</strong> &middot; <strong>Chen-Yang Cheng</strong> &middot;
+            <span data-i18n="affiliation">Department of Industrial Engineering and Management, National Taipei University of Technology, Taipei, Taiwan</span>
+            <span class="badge badge-blue" style="margin-left:6px;" data-i18n="venueBadge">Single-Anonymized Journal Demo</span>
+          </div>
+          <div class="artifact-strip" role="navigation" aria-label="Open-source and paper artifacts">
+            <a class="artifact-btn artifact-primary" href="https://colab.research.google.com/github/Jakevin/softbus/blob/main/notebooks/SoftBus_Colab_T4_Demo.ipynb" target="_blank" rel="noopener noreferrer" data-i18n="btnColab">Open in Colab (Free T4 &middot; Upload Spec/PDF)</a>
+            <a class="artifact-btn" href="https://github.com/Jakevin/softbus" target="_blank" rel="noopener noreferrer" data-i18n="btnGithub">GitHub (Code + 7.76 MB FP16 Weights)</a>
+            <a class="artifact-btn" href="https://github.com/Jakevin/softbus/blob/main/paper/SoftBus_KBS_v3.pdf" target="_blank" rel="noopener noreferrer" data-i18n="btnPaper">KBS Paper PDF (v3)</a>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="en">English</button>
+            <button type="button" class="lang-btn" data-lang="zh">繁體中文</button>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-pill">
+              <div class="kpi-val">1.03–1.69 MB</div>
+              <div class="kpi-lbl" data-i18n="kpi1Lbl">FP16 Cartridge Heads &middot; PyTorch + MLX</div>
+            </div>
+            <div class="kpi-pill">
+              <div class="kpi-val">962 ms (13.8&times;)</div>
+              <div class="kpi-lbl" data-i18n="kpi2Lbl">vs. 27B-8bit Direct n=60 &middot; 17.0&times; vs. 1.7B Think</div>
+            </div>
+            <div class="kpi-pill">
+              <div class="kpi-val">89.2% / 57.3%</div>
+              <div class="kpi-lbl" data-i18n="kpi3Lbl">MDCR n=517 Nested CV q1 / q2 &middot; 0.500 F1</div>
+            </div>
+            <div class="kpi-pill">
+              <div class="kpi-val">0.486 M-F1</div>
+              <div class="kpi-lbl" data-i18n="kpi4Lbl">CQA 59 Unseen URLs &middot; +0.202 vs. LoRA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Demo workspaces">
+        <button class="tab-btn active" data-tab="tab-mdcr" role="tab" aria-selected="true" data-i18n="tab1">
+          1. MDCR 可插拔卡匣實驗室
+        </button>
+        <button class="tab-btn" data-tab="tab-cqa" role="tab" aria-selected="false" data-i18n="tab2">
+          2. ConditionalQA 未見網址驗證
+        </button>
+        <button class="tab-btn" data-tab="tab-bench" role="tab" aria-selected="false" data-i18n="tab3">
+          3. 基準數據、INTACT 消融與卡匣清單
+        </button>
+      </nav>
+    </header>
+
+    <div id="loadingBanner" class="card callout-blue" style="text-align:center;" data-i18n-html="loading">
+      Loading <code>data/demo_bundle.json</code> (20 MDCR docs, 20 real scenarios, 10 prose mutations, 24 ConditionalQA items, 6 exported FP16 cartridges)…
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: MDCR PLUGGABLE CARTRIDGE LAB                              -->
+    <!-- ================================================================ -->
+    <section id="tab-mdcr" class="tab-panel active" role="tabpanel">
+      <!-- Scenario Selector + Profile -->
+      <div class="card">
+        <div class="scenario-bar">
+          <div class="pill-row" id="mdcrFilterRow">
+            <button class="filter-pill active" data-filter="all" data-i18n="filterAll">全部 (20)</button>
+            <button class="filter-pill" data-filter="n10" data-i18n="filterN10">27B Think n=10 (10)</button>
+            <button class="filter-pill" data-filter="gpa" data-i18n="filterGpa">GPA 數值比較</button>
+            <button class="filter-pill" data-filter="conflict" data-i18n="filterConflict">衝突／救援</button>
+          </div>
+          <div class="scenario-select-wrap">
+            <label for="scenarioSelect" style="font-size:12px;font-weight:700;color:var(--text-muted);" data-i18n="scenarioLbl">情境：</label>
+            <select id="scenarioSelect"></select>
+          </div>
+        </div>
+        <div class="profile-box">
+          <div class="profile-label"><span data-i18n="profileLbl">使用者原始描述</span> <span id="scenarioMetaTag"></span></div>
+          <div id="scenarioProfileText"></div>
+        </div>
+      </div>
+
+      <!-- Hot-Swap Cartridge Rack -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="rackTitle">熱插拔卡匣槽（Organ 2 · 零權重修改）</h2>
+            <p class="card-desc" data-i18n="rackDesc">點擊任一張獎學金卡匣即可即時插拔，並於瀏覽器內重跑精確分支定界軟能量求解。</p>
+          </div>
+          <div class="pill-row">
+            <select id="hotPlugCatalog" aria-label="Add another scholarship cartridge"></select>
+            <button class="btn primary btn-sm" id="hotPlugAddBtn" data-i18n="hotPlugBtn">+ 熱插新文件</button>
+            <button class="btn btn-sm" id="resetScenarioBtn" data-i18n="resetBtn">重置情境</button>
+          </div>
+        </div>
+        <div id="cartridgeRack" class="cartridge-rack"></div>
+      </div>
+
+      <!-- Live Verdict Comparison -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="verdictTitle">即時決策對比（瀏覽器精確求解 vs. 實測基線）</h2>
+            <p class="card-desc" data-i18n="verdictDesc">並排比較 SoftBus 軟能量核心、脆弱硬式 SAT（Logic-LM 風格）、無關係基線（SQLite 代理），以及實測 27B-8bit 模型結果。</p>
+          </div>
+          <div id="flipWarningBadge"></div>
+        </div>
+        <div id="verdictGrid" class="verdict-grid"></div>
+      </div>
+
+      <!-- Controls + Graph + Soft-IR Bus -->
+      <div class="grid-2">
+        <!-- Left: Organ 3 Controls + SVG Relation Graph + Subset Energy Table -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="organ3Title">Organ 3：軟能量核心與跨文件關係圖</h2>
+                <p class="card-desc" data-i18n-html="organ3Desc">調整關係懲罰係數 &lambda;<sub>r</sub>、可行能量門檻 &tau;<sub>E</sub>、關係卡匣來源與 GPA 數值比較工具。</p>
+              </div>
+            </div>
+
+            <div class="controls-grid">
+              <div class="ctrl-item">
+                <label for="calibSelect" data-i18n="calibLbl">Organ 1 Soft-IR 校準</label>
+                <select id="calibSelect" style="width:100%;">
+                  <option value="cal1" data-i18n="cal1Opt">Cal1（均等權重，4-fold OOF）</option>
+                  <option value="cal2" data-i18n="cal2Opt">Cal2（False 加權 2.5×，OOF）</option>
+                </select>
+              </div>
+              <div class="ctrl-item">
+                <label for="relSourceSelect" data-i18n="relSrcLbl">Organ 2 關係來源</label>
+                <select id="relSourceSelect" style="width:100%;">
+                  <option value="ens3_num" data-i18n="relEnsNum">Ens 3-Way + 數值工具（OOF）</option>
+                  <option value="ens3" data-i18n="relEns">Ens 3-Way（不含數值工具，OOF）</option>
+                  <option value="oracle" data-i18n="relOracle">Oracle 標準答案關係</option>
+                  <option value="none" data-i18n="relNone">無關係（SQLite 消融）</option>
+                </select>
+              </div>
+              <div class="ctrl-item">
+                <label for="lamSlider"><span data-i18n-html="lamLbl">關係懲罰 &lambda;<sub>r</sub></span><span class="mono" id="lamVal">1.00</span></label>
+                <input id="lamSlider" type="range" min="0" max="2.5" step="0.05" value="1.0" />
+              </div>
+              <div class="ctrl-item">
+                <label for="tauSlider"><span data-i18n-html="tauLbl">能量門檻 &tau;<sub>E</sub></span><span class="mono" id="tauVal">0.45</span></label>
+                <input id="tauSlider" type="range" min="0.05" max="1.6" step="0.05" value="0.45" />
+              </div>
+            </div>
+
+            <div class="svg-box">
+              <svg id="relGraphSvg" viewBox="0 0 640 310" role="img" aria-label="Cross-document relation graph"></svg>
+            </div>
+            <div class="graph-legend">
+              <span><span class="line-swatch" style="background:#D55E00;"></span><span data-i18n="legConflict">conflicting（衝突）</span></span>
+              <span><span class="line-swatch" style="background:#009E73;"></span><span data-i18n="legEquiv">equivalent（等價）</span></span>
+              <span><span class="line-swatch" style="background:#0072B2;"></span><span data-i18n="legIncl">including（蘊含 b ⇒ a）</span></span>
+              <span><span class="line-swatch" style="background:#CC79A7;height:4px;"></span><span data-i18n="legNum">GPA 數值工具覆寫</span></span>
+              <span><span class="dot" style="background:#009E73;"></span>T</span>
+              <span><span class="dot" style="background:#D55E00;"></span>F</span>
+              <span><span class="dot" style="background:#9CA3AF;"></span>U</span>
+              <span style="color:#B91C1C;font-weight:600;" data-i18n="legViol">紅色虛線＝最小能量解中違規邊</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" data-i18n-html="subsetTitle">子集最小能量明細（E*(S) vs. &tau;<sub>E</sub>）</h2>
+            <p class="card-desc" style="margin-bottom:10px;" data-i18n="subsetDesc">列出已插卡匣之每個非空子集 S 的精確分支定界最小能量。</p>
+            <div class="table-wrap">
+              <table class="data-table" id="subsetEnergyTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="thSubset">子集 S</th>
+                    <th data-i18n="thStatus">狀態</th>
+                    <th>E*(S)</th>
+                    <th>E<sub>unary</sub></th>
+                    <th>E<sub>rel</sub></th>
+                    <th data-i18n="thViol">違規／翻轉</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Organ 1 Soft-IR Bus + Polarity Flip Simulator -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="organ1Title">Organ 1：校準 Soft-IR 匯流排與極性翻轉模擬</h2>
+                <p class="card-desc" data-i18n-html="organ1Desc">來自凍結 Qwen3-1.7B 單次前向的真實校準 <code>P(F, T, U)</code> 機率。點擊 <strong>翻轉 T&harr;F</strong> 可即時注入翻譯錯誤。</p>
+              </div>
+              <button class="btn btn-sm" id="clearFlipsBtn" data-i18n="clearFlipsBtn">清除翻轉</button>
+            </div>
+            <div id="clauseList" class="clause-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gate 4A Prose Mutation Explorer -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="mutTitle">Gate 4A 反事實散文改寫熱插拔測試（10 筆未見句型）</h2>
+            <p class="card-desc" data-i18n-html="mutDesc">僅重編碼單句改寫（<strong>15.2 ms/句</strong>，零權重修改）。誠實結果：<strong>6/10 精確命中、9/10 觸發翻轉</strong>（GPA 3.0&rarr;3.8 由數值工具修正；其餘 4 筆失誤完整揭露）。</p>
+          </div>
+          <select id="mutationSelect"></select>
+        </div>
+        <div id="mutationDetail"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: CONDITIONALQA UNSEEN-URL VERIFIER                         -->
+    <!-- ================================================================ -->
+    <section id="tab-cqa" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="scenario-bar">
+          <div class="pill-row" id="cqaFilterRow">
+            <button class="filter-pill active" data-cqa-filter="all" data-i18n="cqaAll">全部 (24)</button>
+            <button class="filter-pill" data-cqa-filter="COND">COND (8)</button>
+            <button class="filter-pill" data-cqa-filter="NA">NA (6)</button>
+            <button class="filter-pill" data-cqa-filter="YES">YES (5)</button>
+            <button class="filter-pill" data-cqa-filter="NO">NO (5)</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text-muted);margin-left:6px;cursor:pointer;">
+              <input type="checkbox" id="cqaAntiShortcutToggle" /> <span data-i18n="antiShortcutLbl">僅顯示防捷徑子集（n=153）</span>
+            </label>
+          </div>
+          <div class="pill-row">
+            <button class="btn primary btn-sm" id="cqaCtxToggleBtn">Plane A：階層上下文 ON</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <label for="cqaItemSelect" style="font-size:12px;font-weight:700;color:var(--text-muted);" data-i18n="cqaSelectLbl">未見驗證題：</label>
+          <select id="cqaItemSelect" style="flex:1 1 380px;"></select>
+        </div>
+        <div class="profile-box" id="cqaItemPromptBox"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="cqaClauseTitle">Plane A + Plane B Top-10 條款（1.03 MB AtomicClauseHead）</h2>
+              <p class="card-desc" data-i18n-html="cqaClauseDesc">為條款補上 <code>[title &gt; h1 &gt; h2 &gt; h3] prev_p &mdash; raw</code> 階層上下文後，Hybrid-Ctx top-24 但書召回率提升 <strong>+21.0 pp</strong>（43.8%&rarr;64.8%）；Plane B 池內 Top-10 但書召回達 <strong>80.6%</strong>。</p>
+            </div>
+          </div>
+          <div id="cqaClausesList" class="clause-list" style="max-height:520px;"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 class="card-title" data-i18n="cqaVerdictTitle">四分類決策對比（59 個零重疊網址）</h2>
+            <p class="card-desc" style="margin-bottom:10px;" data-i18n-html="cqaVerdictDesc">與 436 個訓練網頁完全無 URL 重疊。機率來自已匯出之 <code>CqaSharedHead</code> 實測集成。</p>
+            <div id="cqaVerdictBox"></div>
+          </div>
+
+          <div class="card callout" data-i18n-html="cqaCallout">
+            <strong>防捷徑與原始準確率誠實揭露：</strong>
+            在全部 157 題決策題上，<strong>CQA-Shared (no_meta bal)</strong> 將 Macro-F1 由 <code>0.382</code>（Direct）提升至 <code>0.486</code>，且延遲快 <strong>3.5&times;</strong>（286 ms vs. 989 ms）；原始準確率在統計上打平（49.0% vs. 51.6%，<em>p</em> = 0.678），原因是 Direct 偏向多數類 <code>YES</code>（<code>COND</code> 召回為 0.00）。
+            排除 4 題句首疑問詞 <code>NA</code> 後剩餘 <strong>n=153</strong>（尚餘 10 題 <code>NA</code>，含 3 題非句首 wh 子句 <code>NA</code>），Macro-F1 領先仍維持 +0.104 至 +0.122；但若訓練時也排除句首 wh-<code>NA</code>，<code>NA</code> 召回將從 0.50 降至 0.20。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: BENCHMARKS, INTACT CONTROL & CARTRIDGE ARTIFACTS          -->
+    <!-- ================================================================ -->
+    <section id="tab-bench" class="tab-panel" role="tabpanel">
+      <div class="grid-eq">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="paretoTitle">Pareto 前緣：準確率 vs. 延遲（MDCR）</h2>
+              <p class="card-desc" data-i18n="paretoDesc">滑鼠移過資料點可檢視記憶體、延遲與 Macro-F1（對數時間軸）。</p>
+            </div>
+            <div class="pill-row">
+              <button class="filter-pill active" data-pareto="n60" data-i18n="paretoN60">n=60 分層子集</button>
+              <button class="filter-pill" data-pareto="n10" data-i18n="paretoN10">n=10 對比 27B Think</button>
+            </div>
+          </div>
+          <div class="svg-box">
+            <svg id="paretoSvg" viewBox="0 0 560 320" role="img" aria-label="MDCR Pareto Frontier"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="intactTitle">Gate 5 INTACT 等參數共享消融（僅用 0.6B，84 次訓練）</h2>
+              <p class="card-desc" data-i18n="intactDesc">嚴格 4-fold 文件隔離 × 3 隨機種子，查詢期零 1.7B 呼叫。凍結嵌入下 stop-gradient 反而傷效能；雙頭共享克服先驗落差。</p>
+            </div>
+          </div>
+          <div class="svg-box">
+            <svg id="intactSvg" viewBox="0 0 560 320" role="img" aria-label="INTACT matched-parameter sharing control"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="table1Title">完整 MDCR 基準表（n=517 情境，1,551 題）</h2>
+        <p class="card-desc" style="margin-bottom:8px;" data-i18n="table1Desc">括號內為 Macro-F1，方括號為 Bootstrap 95% 信賴區間（R = 10,000）。所有 SoftBus 頭皆嚴格 4-fold 文件隔離 OOF。</p>
+        <div class="table-wrap">
+          <table class="data-table" id="mdcrBenchTable">
+            <thead>
+              <tr>
+                <th data-i18n="thMethod">方法</th>
+                <th>q0 (any)</th>
+                <th>q1 (all)</th>
+                <th>q2 (max)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n-html="manifestTitle">已匯出 FP16 卡匣權重清單（<code>cartridges/manifest.json</code>）</h2>
+            <p class="card-desc" data-i18n-html="manifestDesc">直接由訓練完成之 MLX 模組匯出為 <code>.safetensors</code>，全數通過 SHA-256 校驗與重載驗證。</p>
+          </div>
+          <span class="badge badge-green" id="totalCartBadge"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="manifestTable">
+            <thead>
+              <tr>
+                <th data-i18n="thFile">檔案</th>
+                <th data-i18n="thRole">功能與基準</th>
+                <th data-i18n="thParams">參數量</th>
+                <th data-i18n="thSize">FP16 大小</th>
+                <th data-i18n="thBackbone">凍結骨幹</th>
+                <th>SHA-256</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;" data-i18n="limTitle">研究限制與負面結果（誠實揭露）</h2>
+        <div class="grid-3" id="limitationsGrid"></div>
+      </div>
+    </section>
+
+    <footer data-i18n-html="footer">
+      SoftBus 純靜態互動展示頁 · 零伺服器純前端架構 · 數據全數對齊凍結之 <code>paper/exact_stats.json</code> · 支援 Cloudflare Pages / GitHub Pages 永久託管
+    </footer>
+  </div>
+
+  <div id="chartTooltip" class="chart-tooltip"></div>
+
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
