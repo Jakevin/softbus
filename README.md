@@ -6,7 +6,7 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Jakevin/softbus/blob/main/notebooks/SoftBus_Colab_T4_Demo.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-009E73.svg)](LICENSE)
 
-> **Hsuchen Lo\***, **Chen-Yang Cheng†**  
+> **HsuChen Lo\***, **Chen-Yang Cheng†**  
 > Department of Industrial Engineering and Management, National Taipei University of Technology, Taipei, Taiwan  
 > *Corresponding author: `cycheng@ntut.edu.tw`*
 
@@ -89,7 +89,7 @@ softbus/
 ```bibtex
 @article{lo2026softbus,
   title={SoftBus: Decoupling Semantic Translation, Pluggable Compatibility Cartridges, and Soft-Energy Verification for Multi-Document Conditional Reasoning},
-  author={Lo, Hsuchen and Cheng, Chen-Yang},
+  author={Lo, HsuChen and Cheng, Chen-Yang},
   journal={Manuscript submitted to Knowledge-Based Systems},
   year={2026}
 }

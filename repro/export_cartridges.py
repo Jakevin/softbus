@@ -773,7 +773,7 @@ def main():
     manifest = {
         "schema_version": "1.0",
         "project": "SoftBus: Decoupling Semantic Translation, Pluggable Compatibility Cartridges, and Soft-Energy Verification for Multi-Document Conditional Reasoning",
-        "authors": ["Hsuchen Lo", "Chen-Yang Cheng"],
+        "authors": ["HsuChen Lo", "Chen-Yang Cheng"],
         "affiliation": "National Taipei University of Technology, Taipei, Taiwan",
         "dtype": "float16",
         "format": "safetensors",

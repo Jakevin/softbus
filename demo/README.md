@@ -3,7 +3,7 @@
 Zero-server, client-side interactive artifact for:
 
 > **SoftBus: Decoupling Semantic Translation, Pluggable Compatibility Cartridges, and Soft-Energy Verification for Multi-Document Conditional Reasoning**
-> Hsuchen Lo, Chen-Yang Cheng (National Taipei University of Technology, Taipei, Taiwan)
+> HsuChen Lo, Chen-Yang Cheng (National Taipei University of Technology, Taipei, Taiwan)
 
 ## What It Includes
 
