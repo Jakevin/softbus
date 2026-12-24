@@ -2,6 +2,7 @@
 
 **Decoupling Semantic Translation, Pluggable Compatibility Cartridges, and Soft-Energy Verification for Multi-Document Conditional Reasoning**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25587755.svg)](https://doi.org/10.5281/zenodo.25587755)
 [![Live Static Demo](https://img.shields.io/badge/Live%20Demo-Cloudflare%20Pages-0072B2)](https://softbus-demo.pages.dev/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Jakevin/softbus/blob/main/notebooks/SoftBus_Colab_T4_Demo.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-009E73.svg)](LICENSE)
@@ -16,7 +17,7 @@
 
 - **Zero-Server Live Demo (English default, `?lang=zh` Traditional Chinese):** https://softbus-demo.pages.dev/
 - **Free Google Colab T4 Notebook (upload `.md`/`.txt`/`.pdf` specs & live MDCR hot-swap):** [notebooks/SoftBus_Colab_T4_Demo.ipynb](https://colab.research.google.com/github/Jakevin/softbus/blob/main/notebooks/SoftBus_Colab_T4_Demo.ipynb)
-- **Paper (Preprint PDF):** [paper/SoftBus_v4_preprint.pdf](paper/SoftBus_v4_preprint.pdf)
+- **Zenodo Preprint (DOI):** [https://doi.org/10.5281/zenodo.25587755](https://doi.org/10.5281/zenodo.25587755) ([`SoftBus_v4_preprint.pdf`](paper/SoftBus_v4_preprint.pdf) · Concept DOI: `10.5281/zenodo.25587754`)
 - **Open-Source Balanced 4-Domain OOD Benchmark (`MultiDomain-CD`, 40 docs, 120 scenarios):** [`data/multidomain_cd.json`](data/multidomain_cd.json)
 - **All 6 Exported FP16 Cartridges (`7.76 MB` total, standard `.safetensors`):** [`cartridges/`](cartridges/manifest.json)
 
@@ -90,7 +91,9 @@ softbus/
 @misc{lo2026softbus,
   title={SoftBus: Decoupling Semantic Translation, Pluggable Compatibility Cartridges, and Soft-Energy Verification for Multi-Document Conditional Reasoning},
   author={Lo, HsuChen and Cheng, Chen-Yang},
-  note={Preprint},
+  publisher={Zenodo},
+  doi={10.5281/zenodo.25587755},
+  url={https://doi.org/10.5281/zenodo.25587755},
   year={2026}
 }
 ```
