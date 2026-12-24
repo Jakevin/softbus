@@ -16,16 +16,19 @@
 
 - **Zero-Server Live Demo (English default, `?lang=zh` Traditional Chinese):** https://softbus-demo.pages.dev/
 - **Free Google Colab T4 Notebook (upload `.md`/`.txt`/`.pdf` specs & live MDCR hot-swap):** [notebooks/SoftBus_Colab_T4_Demo.ipynb](https://colab.research.google.com/github/Jakevin/softbus/blob/main/notebooks/SoftBus_Colab_T4_Demo.ipynb)
-- **Paper (KBS v3 PDF):** [paper/SoftBus_KBS_v3.pdf](paper/SoftBus_KBS_v3.pdf)
+- **Paper (KBS v4 PDF):** [paper/SoftBus_KBS_v4.pdf](paper/SoftBus_KBS_v4.pdf)
+- **Open-Source Balanced 4-Domain OOD Benchmark (`MultiDomain-CD`, 40 docs, 120 scenarios):** [`data/multidomain_cd.json`](data/multidomain_cd.json)
 - **All 6 Exported FP16 Cartridges (`7.76 MB` total, standard `.safetensors`):** [`cartridges/`](cartridges/manifest.json)
 
 ## Highlights
 
 - **Soft-IR over binary logic:** Replaces brittle binary commitments (`Logic-LM` style hard SAT drops `q0` from `70.0% → 38.3%` with oracle relations) with calibrated three-way logits and an exact branch-and-bound minimum-energy core (`+23.4 pp` `q0` rescue on real `Qwen3-1.7B` probabilities).
 - **Strict nested 4-fold doc-disjoint CV (`MDCR n=517`):** Lifts `q1` exact match from `39.7%` (oracle-parsed no-relations) to **`89.2%`** and `q2` Macro-F1 to **`0.500`** (`q0` on `n=60` rises from `0.434 → 0.607`), while running at **`962 ms`** online via exact token-LCP KV caching (**`13.8×`** faster than `Qwen3.8-27B-8bit Direct` on `n=60`, **`17.0×`** faster than `1.7B Think`).
-- **Beats same-supervision rivals:** Outperforms same-fold `LogReg 0.6B`, `Bilinear NLI 0.6B`, and `LogReg Cross-1.7B` (`p ≤ 0.0017` on `MDCR n=517`), as well as `SymbCoT` and `LoRA 1.7B` (`n=60`).
+- **Beats same-supervision & parameter/view-matched rivals:** Outperforms same-fold `LogReg 0.6B`, `Bilinear NLI 0.6B`, `LogReg Cross-1.7B`, `LogReg DualView`, and parameter-matched MLPs (`MLP-0.6B` `0.394`, exact dual-view `Concat-MLP` `0.406` vs. `Ens3Way+Num` **`0.476`**; `p ≤ 0.0314` on `q2`), plus `SymbCoT` (`p ≤ 1.8e-4` on `q1/q2`) and `LoRA 1.7B` (`n=60`).
+- **Sparse `Bi-Enc` gating & scaling:** On real `MDCR`, gating `Cross-1.7B` at `τ_pre = 0.40` skips **`72.5%`** of calls with zero `q1`/`q2` accuracy loss (`148.2×` faster offline compile at `N = 500` docs); exact branch-and-bound (`Organ 3`) stays under `13 ms` median up to `m = 6` active docs (`0/30` timeouts, `155.4 ms` at `m = 8`).
+- **Balanced 4-domain zero-shot OOD (`MultiDomain-CD`, 40 docs, `n=120`):** Frozen `MDCR` cartridges + generic numeric comparator lift mean Macro-F1 from `0.464` (`Direct`) and `0.342` (`SymbCoT`) to **`0.627`** (`SparseDV+Num`: `0.624`, skipping `87.3%` of `Cross-1.7B` calls), while candidly isolating OOD semantic-head shift (`Bi-Enc` alone `Rel M-F1 = 0.199 → 0.483` with numeric comparator).
 - **0.6B-only isomorphic sharing:** A `1.63 MB` shared-trunk two-head operator reaches `93.0%` `q1` accuracy with zero `1.7B` calls at query time.
-- **Unseen-URL `ConditionalQA` (59 disjoint URLs):** `CQA-Shared (1.13 MB, 286 ms)` improves four-way Macro-F1 from `0.382` (zero-shot Direct) and `0.284` (same-supervision LoRA) to **`0.486`** (`+0.202 F1`, `p = 0.040`, `25×` smaller and `2.3×` faster than LoRA).
+- **Unseen-URL `ConditionalQA` (59 disjoint URLs):** `CQA-Shared (1.13 MB, 306 ms end-to-end / 286 ms readout, 3.2× faster than Direct)` improves four-way Macro-F1 from `0.382` (zero-shot Direct) and `0.284` (same-supervision LoRA) to **`0.486`** (`+0.202 F1`, `p = 0.040`, `25×` smaller and `2.3×` faster than LoRA).
 
 ## Pure-PyTorch Quick Start (Zero MLX Required)
 
@@ -71,7 +74,8 @@ softbus/
 ├── tests/                    # MLX <-> PyTorch numerical parity test
 ├── demo/                     # Zero-server static web app deployed to Cloudflare Pages
 ├── repro/                    # Original MLX evaluation scripts (Nested CV, Gate 6A–6C)
-└── paper/                    # SoftBus_KBS_v3.pdf, GraphicalAbstract.png, Highlights.txt, exact_stats.json
+├── data/                     # Balanced 4-domain MultiDomain-CD OOD benchmark (40 docs, 120 scenarios)
+└── paper/                    # SoftBus_KBS_v4.pdf, GraphicalAbstract.png, Highlights.txt, exact_stats.json
 ```
 
 ## Honest Scope & Limitations
